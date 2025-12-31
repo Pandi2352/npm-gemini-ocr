@@ -1,5 +1,4 @@
 import { processOCR } from '@pandi2352/gemini-ocr';
-import { log } from 'console';
 import dotenv from 'dotenv';
 import path from 'path';
 
@@ -19,7 +18,10 @@ async function advancedFeatures() {
         // Enable Features
         mindmap: true,
         extractEntities: true,
-        entitySchema: ["Merchant", "Total Amount", "Date"]
+        entitySchema: ["Merchant", "Total Amount", "Date"],
+
+        // Optimization: Feedback
+        onProgress: (stage, msg) => console.log(`🔄 [${stage}]: ${msg}`)
     });
 
     if (result.status === 'success') {

@@ -1,6 +1,6 @@
 {
   "name": "@pandi2352/gemini-ocr",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "A lightweight OCR processing wrapper using Google Gemini Vision models.",
   "publishConfig": {
     "access": "public"

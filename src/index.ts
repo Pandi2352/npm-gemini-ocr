@@ -60,6 +60,7 @@ async function processSingleFile(input: OCRObjectInput, options: OCROptions): Pr
     const requestId = generateRequestId();
 
     logger.log(`INIT: Processing file. RequestId: ${requestId}`);
+    if (options.onProgress) options.onProgress('init', 'Initializing processing...');
 
     try {
         if (!options.apiKey) throw new Error('Gemini API key is required.');
@@ -71,6 +72,7 @@ async function processSingleFile(input: OCRObjectInput, options: OCROptions): Pr
         const normalized = await inputHandler.processInput(input as any);
         const mimeType = normalized.mimeType;
 
+        if (options.onProgress) options.onProgress('upload', 'Processing input file...');
         // Strategy
         let strategy = 'MEDIA';
         if (mimeType === 'text/plain' || mimeType === 'text/csv' || normalized.extension === 'txt' || normalized.extension === 'csv') {
@@ -95,6 +97,7 @@ async function processSingleFile(input: OCRObjectInput, options: OCROptions): Pr
         let extractedTextDocx = '';
         let fileUri: string | undefined;
 
+        if (options.onProgress) options.onProgress('generate_text', 'Generating analysis...');
         if (strategy === 'TEXT') {
             const content = normalized.data.toString('utf-8');
             finalPrompt += `\n\nDOCUMENT CONTENT:\n${content}`;
@@ -141,42 +144,54 @@ async function processSingleFile(input: OCRObjectInput, options: OCROptions): Pr
             }
         }
 
-        // Mindmap
+        // Parallel Processing for Advanced Features
+        // Optimization Note: Future version can combine these into a single "Mega-Prompt" to reduce HTTP round-trips.
+        if (options.onProgress && (options.mindmap || options.extractEntities)) {
+            options.onProgress('enrich', 'Generating mindmap/entities...');
+        }
+        const tasks: Promise<void>[] = [];
         let mindmap: string | null = null;
+        let entityResult: any = null;
+
         if (options.mindmap) {
             const enrichPrompt = `${ENRICHMENT_PROMPT}\n\nCONTEXT:\n${mainAnalysis}`;
-            try {
-                const enrichRes = await gemini.generateContent(modelName, enrichPrompt);
-                const jsonPart = enrichRes.match(/\{[\s\S]*\}/);
-                const mermaidPart = enrichRes.match(/```mermaid\n([\s\S]*?)\n```/);
+            tasks.push((async () => {
+                try {
+                    const enrichRes = await gemini.generateContent(modelName, enrichPrompt);
+                    const jsonPart = enrichRes.match(/\{[\s\S]*\}/);
+                    const mermaidPart = enrichRes.match(/```mermaid\n([\s\S]*?)\n```/);
 
-                if (jsonPart) {
-                    const parsed = JSON.parse(jsonPart[0]);
-                    mindmap = parsed.mermaid || null;
-                } else if (mermaidPart) {
-                    mindmap = mermaidPart[1];
-                } else {
-                    mindmap = enrichRes.replace(/```/g, '');
-                }
-            } catch (e) { logger.log(`Mindmap failed: ${e}`); }
+                    if (jsonPart) {
+                        const parsed = JSON.parse(jsonPart[0]);
+                        mindmap = parsed.mermaid || null;
+                    } else if (mermaidPart) {
+                        mindmap = mermaidPart[1];
+                    } else {
+                        mindmap = enrichRes.replace(/```/g, '');
+                    }
+                } catch (e) { logger.log(`Mindmap failed: ${e}`); }
+            })());
         }
 
-        // Entities
-        let entityResult: any = null;
         if (options.extractEntities) {
             let entityPromptStr = options.entitySchema
                 ? generateEntityPrompt(options.entitySchema)
                 : AUTO_ENTITY_EXTRACTION_PROMPT;
-            try {
-                const context = strategy === 'DOCX' ? extractedTextDocx : mainAnalysis;
-                const finalEntityPrompt = `${entityPromptStr}\n\nDATA CONTEXT:\n${context}`;
-                const res = await gemini.generateContent(modelName, finalEntityPrompt);
-                const json = res.match(/\{[\s\S]*\}/);
-                if (json) {
-                    entityResult = JSON.parse(json[0]);
-                }
-            } catch (e) { logger.log(`Entity extraction failed: ${e}`); }
+            tasks.push((async () => {
+                try {
+                    const context = strategy === 'DOCX' ? extractedTextDocx : mainAnalysis;
+                    const finalEntityPrompt = `${entityPromptStr}\n\nDATA CONTEXT:\n${context}`;
+                    const res = await gemini.generateContent(modelName, finalEntityPrompt);
+                    const json = res.match(/\{[\s\S]*\}/);
+                    if (json) {
+                        entityResult = JSON.parse(json[0]);
+                    }
+                } catch (e) { logger.log(`Entity extraction failed: ${e}`); }
+            })());
         }
+
+        // Wait for all parallel tasks to complete
+        await Promise.all(tasks);
 
         // Page Count
         let pageCount = 1;
@@ -188,6 +203,7 @@ async function processSingleFile(input: OCRObjectInput, options: OCROptions): Pr
         }
 
         const endTime = new Date();
+        if (options.onProgress) options.onProgress('complete', 'Processing complete.');
 
         // Success Result
         return {

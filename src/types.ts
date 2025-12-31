@@ -20,6 +20,7 @@ export interface OCROptions {
     entitySchema?: string[] | any;
 
     classify?: boolean;
+    onProgress?: (stage: string, message: string) => void;
 }
 
 export interface OCRTimings {

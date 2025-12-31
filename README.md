@@ -112,6 +112,23 @@ console.log('Extracted Data:', result.entityResult);
 */
 ```
 
+```
+
+### 6. Realtime Progress Feedback
+Get granular updates on the processing stages.
+
+```typescript
+await processOCR({
+  input: ['./large_document.pdf'],
+  apiKey: process.env.GEMINI_API_KEY,
+  
+  onProgress: (stage, message) => {
+    // stage: 'upload' | 'generate_text' | 'enrich' | 'complete'
+    console.log(`[${stage}]: ${message}`);
+  }
+});
+```
+
 ---
 
 ## 🛠️ Configuration Options
@@ -120,11 +137,12 @@ console.log('Extracted Data:', result.entityResult);
 | :--- | :--- | :--- | :--- |
 | `input` | `Array<string \| Buffer \| Object>` | **Required** | Array of file paths, URLs, Buffers, or Base64 strings. |
 | `apiKey` | `string` | **Required** | Your Google Gemini API Key. |
-| `model` | `string` | `gemini-2.5-flash` | The AI model to use. |
+| `model` | `string` | `gemini-1.5-flash` | The AI model (use `gemini-1.5-flash-8b` for speed). |
 | `summarize` | `boolean` | `false` | Generate `metadata` (title, desc, thumbnail). |
 | `mindmap` | `boolean` | `false` | Generate Mermaid.js syntax for visual mapping. |
 | `extractEntities`| `boolean` | `false` | Enable structured field extraction. |
 | `entitySchema` | `string[]` | `auto` | Custom fields to extract (optional). |
+| `onProgress` | `(stage, userMsg) => void` | `undefined` | Callback for realtime progress updates. |
 
 ---
 
