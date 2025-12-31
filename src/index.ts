@@ -64,7 +64,7 @@ async function processSingleFile(input: OCRObjectInput, options: OCROptions): Pr
     try {
         if (!options.apiKey) throw new Error('Gemini API key is required.');
         const gemini = new GeminiClient(options.apiKey, logger);
-        const modelName = options.model || 'gemini-1.5-flash';
+        const modelName = options.model || 'gemini-2.5-flash';
 
         // Input Processing
         const inputHandler = new InputHandler(logger);
@@ -200,7 +200,7 @@ async function processSingleFile(input: OCRObjectInput, options: OCROptions): Pr
             entityResult,
             pageCount,
             language: 'en',
-            documentType: 'unknown',
+            documentType: mimeType?.includes('pdf') ? 'pdf' : mimeType?.includes('image') ? 'image' : mimeType || 'unknown',
             confidence: null,
             timings: {
                 startTime: startTime.toISOString(),
@@ -217,10 +217,19 @@ async function processSingleFile(input: OCRObjectInput, options: OCROptions): Pr
 
     } catch (error: any) {
         const endTime = new Date();
+        let errorMessage = error.message || 'Unknown error';
+        try {
+            // Try to make the error message cleaner or parse if it looks like JSON
+            if (errorMessage.startsWith('[') || errorMessage.startsWith('{')) {
+                const parsed = JSON.parse(errorMessage);
+                errorMessage = parsed;
+            }
+        } catch (e) { }
+
         // Error Result (Structured)
         return {
             status: 'error',
-            error: error.message || 'Unknown error',
+            error: errorMessage,
             extractedText: '',
             summary: null,
             mindmap: null,

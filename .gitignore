@@ -8,6 +8,7 @@ lib/
 # Environment variables
 .env
 .env.local
+consumer_test/.env
 
 # Logs
 npm-debug.log*

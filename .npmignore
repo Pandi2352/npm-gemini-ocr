@@ -1,0 +1,8 @@
+# Ignored from NPM package
+src/
+test.ts
+consumer_test/
+.env
+.env.example
+tsconfig.json
+.gitignore

@@ -41,11 +41,10 @@ export interface DocumentMetadata {
     [key: string]: any;
 }
 
-// Unified Result Structure
 export interface OCRResult {
     // Status
     status: 'success' | 'error';
-    error: string | null;
+    error: string | any | null;
 
     // Content (Always present, empty or null if not applicable)
     extractedText: string;

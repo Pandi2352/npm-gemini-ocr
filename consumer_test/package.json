@@ -1,0 +1,20 @@
+{
+  "name": "ocr-consumer-test",
+  "version": "3.0.0",
+  "description": "Test for published @pandi2352/gemini-ocr",
+  "main": "index.js",
+  "scripts": {
+    "test": "ts-node index.ts",
+    "demo:basic": "ts-node demo_basic.ts",
+    "demo:batch": "ts-node demo_batch.ts",
+    "demo:advanced": "ts-node demo_advanced.ts"
+  },
+  "dependencies": {
+    "@pandi2352/gemini-ocr": "^2.0.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.1",
+    "typescript": "^5.2.2"
+  }
+}
