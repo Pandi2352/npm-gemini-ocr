@@ -120,7 +120,7 @@ console.log('Extracted Data:', result.entityResult);
 | :--- | :--- | :--- | :--- |
 | `input` | `Array<string \| Buffer \| Object>` | **Required** | Array of file paths, URLs, Buffers, or Base64 strings. |
 | `apiKey` | `string` | **Required** | Your Google Gemini API Key. |
-| `model` | `string` | `gemini-1.5-flash` | The AI model to use. |
+| `model` | `string` | `gemini-2.5-flash` | The AI model to use. |
 | `summarize` | `boolean` | `false` | Generate `metadata` (title, desc, thumbnail). |
 | `mindmap` | `boolean` | `false` | Generate Mermaid.js syntax for visual mapping. |
 | `extractEntities`| `boolean` | `false` | Enable structured field extraction. |
