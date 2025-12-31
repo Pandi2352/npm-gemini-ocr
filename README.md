@@ -1,9 +1,9 @@
 <div align="center">
 
-# 🔮 Gemini OCR
+# 🔮 Gemini OCR (@pandi2352/gemini-ocr)
 ### The Next-Gen Document Intelligence Wrapper
 
-[![npm version](https://img.shields.io/npm/v/@your-scope/gemini-ocr?style=flat-square&color=blue)](https://www.npmjs.com/package/@your-scope/gemini-ocr)
+[![npm version](https://img.shields.io/npm/v/@pandi2352/gemini-ocr?style=flat-square&color=blue)](https://www.npmjs.com/package/@pandi2352/gemini-ocr)
 [![TypeScript](https://img.shields.io/badge/Built%20With-TypeScript-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
 [![AI Powered](https://img.shields.io/badge/AI-Powered%20by%20Gemini-8E75B2?style=flat-square&logo=google)](https://deepmind.google/technologies/gemini/)
@@ -31,7 +31,7 @@ Traditional OCR (Tesseract, AWS Textract) gives you just text. **Gemini OCR give
 
 ---
 
-## � Step-by-Step Usage Guide
+## 📚 Step-by-Step Usage Guide
 
 ### 1. Prerequisites
 You need a Google Gemini API Key.
@@ -41,14 +41,14 @@ You need a Google Gemini API Key.
 Install the package in your Node.js project:
 
 ```bash
-npm install @your-scope/gemini-ocr
+npm install @pandi2352/gemini-ocr
 ```
 
 ### 3. Basic Usage (Text Extraction)
 Create a file (e.g., `index.ts`) and add the following. This works for locally stored files or URLs.
 
 ```typescript
-import { processOCR } from '@your-scope/gemini-ocr';
+import { processOCR } from '@pandi2352/gemini-ocr';
 
 async function main() {
   const results = await processOCR({

@@ -1,9 +1,23 @@
 {
-  "name": "npm-ocr",
+  "name": "@pandi2352/gemini-ocr",
   "version": "1.0.0",
   "description": "A lightweight OCR processing wrapper using Google Gemini Vision models.",
+  "publishConfig": {
+    "access": "public"
+  },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "author": "Pandi2352",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pandi2352/npm-gemini-ocr.git"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "rimraf dist && tsc",
     "prepublishOnly": "npm run build",
